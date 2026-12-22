@@ -1,0 +1,33 @@
+{
+  "name": "open-o",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^26.6.12",
+    "@types/w3c-web-serial": "^1.0.9",
+    "@types/w3c-web-usb": "^1.0.14",
+    "jsdom": "^31.3.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
