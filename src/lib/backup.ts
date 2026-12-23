@@ -11,7 +11,7 @@ export function importBackup(json: string): OEvent {
   try {
     data = JSON.parse(json);
   } catch {
-    throw new Error('This is not a backup file.');
+    throw new Error(/^\uFEFF?\s*</.test(json) ? 'This is not a backup file. If it is a course file, tap New event and choose it there.' : 'This is not a backup file.');
   }
   const event = data?.event;
   if (data?.format !== FORMAT || !event) throw new Error('This is not a backup file.');

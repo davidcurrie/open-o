@@ -123,5 +123,6 @@ it('restores a backup exactly, and refuses anything else', () => {
   const event = sampleEvent();
   expect(importBackup(exportBackup(event))).toEqual(event);
   expect(() => importBackup('{}')).toThrow('not a backup');
+  expect(() => importBackup('<?xml version="1.0"?><CourseData/>')).toThrow('tap New event');
   expect(() => importBackup('{"format":"open-o-event","version":1,"event":{"id":"x"}}')).toThrow('damaged');
 });

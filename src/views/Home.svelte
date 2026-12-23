@@ -50,10 +50,13 @@
       {/each}
     </ul>
   {:else if events}
-    <p class="muted">Start with the course file (IOF XML) from Condes or Purple Pen. Everything is kept on this device and works without a signal.</p>
+    <p class="muted">Tap New event, then choose the course file (IOF XML) from Condes or Purple Pen. Everything is kept on this device and works without a signal.</p>
   {/if}
-  <label class="field">
-    <span>Restore from a backup file</span>
-    <input type="file" accept=".json,application/json" onchange={restore} />
-  </label>
+  <details>
+    <summary>Restore an event from a backup</summary>
+    <label class="field">
+      <span>Backup file saved from the Event tab of this app (.json)</span>
+      <input type="file" onchange={restore} />
+    </label>
+  </details>
 </main>

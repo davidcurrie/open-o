@@ -48,7 +48,7 @@
 </ul>
 <label class="field">
   <span>Import a course file (IOF XML). Courses with the same name are replaced.</span>
-  <input type="file" accept=".xml,text/xml,application/xml" onchange={onFile} />
+  <input type="file" onchange={onFile} />
 </label>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 <label class="field">

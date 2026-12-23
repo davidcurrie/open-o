@@ -81,7 +81,7 @@
 </ul>
 <label class="field">
   <span>Import from Racesignup (.xlsx or .csv)</span>
-  <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange={onFile} />
+  <input type="file" onchange={onFile} />
 </label>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 

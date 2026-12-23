@@ -51,7 +51,7 @@
   <form onsubmit={create}>
     <label class="field">
       <span>Course file (IOF XML from Condes, Purple Pen or OCAD)</span>
-      <input type="file" accept=".xml,text/xml,application/xml" onchange={onFile} />
+      <input type="file" onchange={onFile} />
     </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if imported}
