@@ -23,7 +23,7 @@ describe('IOF XML', () => {
     expect(people[0].getElementsByTagName('Organisation')[0].textContent!.trim()).toBe('LOK');
     expect([...people[0].getElementsByTagName('SplitTime')].map((s) => s.getAttribute('status') ?? s.textContent!.trim().replace(/\s+/g, ' '))).toEqual(['101 480', '102 1020', '103 1560', '101 2040', 'Additional']);
     expect(people.map((p) => p.getElementsByTagName('Status')[0].textContent)).toEqual(['OK', 'OK', 'OK', 'MissingPunch', 'DidNotStart', 'OK', 'OK']);
-    expect(people[5].getElementsByTagName('Score')[0].textContent).toBe('80');
+    expect(people[5].getElementsByTagName('Score')[0].textContent).toBe('40');
   });
   it('can use age classes, and leave out splits', () => {
     const doc = parse(exportXml(event, { grouping: 'class', splits: false }));
@@ -77,7 +77,7 @@ describe('receipt', () => {
     expect(text('ann')).toContain('Position so far: 2 of 3');
     expect(text('cat')).toContain('Missing: 2 (102)');
     expect(text('fay')).toContain('Zoe Fox');
-    expect(text('fay')).toContain('Score 80');
+    expect(text('fay')).toContain('Score 40');
   });
   it('is sent as plain bytes', () => {
     expect([...escPos([{ text: 'Hi' }])]).toEqual([27, 64, 27, 97, 0, 27, 69, 0, 29, 33, 0, 72, 105, 10, 29, 33, 0, 27, 69, 0, 27, 100, 4]);

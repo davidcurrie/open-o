@@ -66,12 +66,12 @@ describe('results', () => {
     expect(groups.map((g) => g.title)).toEqual(['M21 (Blue)', 'M40 (Blue)', 'M40 (Score)', 'W21 (Blue)', 'W21 (Score)', 'W55 (Blue)']);
     expect(groups[5].results.map((r) => [r.entry.id, r.position])).toEqual([['ann', 1]]);
   });
-  it('scores each control once, uses the tens when there is no score, and takes off a penalty for each minute late', () => {
+  it('scores each control once, uses 10 points when there is no score, and takes off a penalty for each minute late', () => {
     const [, score] = groupResults(event, 'course');
     // 90 seconds late is two minutes.
     expect(score.results.map((r) => [r.entry.id, r.gross, r.penalty, r.score, r.position])).toEqual([
-      ['fay', 100, 20, 80, 1],
-      ['gus', 60, 0, 60, 2],
+      ['fay', 60, 20, 40, 1],
+      ['gus', 20, 0, 20, 2],
     ]);
     expect(score.results[0].additional.map((s) => s.code)).toEqual(['45']);
   });
@@ -80,7 +80,7 @@ describe('results', () => {
     changed.courses[1].score.penaltyPerMinute = 1000;
     expect(computeAll(changed).get('fay')!.score).toBe(0);
     changed.courses[1].score.allowNegative = true;
-    expect(computeAll(changed).get('fay')!.score).toBe(-1900);
+    expect(computeAll(changed).get('fay')!.score).toBe(-1940);
   });
   it('respects what the organiser decides', () => {
     const changed = sampleEvent();

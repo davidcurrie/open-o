@@ -6,14 +6,20 @@
   import { navigate } from '../router.svelte.ts';
   import type { Session } from '../session.svelte.ts';
   import { removeEvent } from '../store.ts';
-  import { canShareFiles, download, share } from '../ui.ts';
+  import { canShareFiles, describe, download, share } from '../ui.ts';
 
   let { session }: { session: Session } = $props();
   const event = $derived(session.event);
+  let error = $state<string | null>(null);
 
-  function backup(deliver: typeof download | typeof share) {
+  async function backup(deliver: typeof download | typeof share) {
     const snapshot = $state.snapshot(event) as OEvent;
-    void deliver(fileName(snapshot, 'json', false).replace('-results.', '-backup.'), 'application/json', exportBackup(snapshot));
+    error = null;
+    try {
+      await deliver(fileName(snapshot, 'json', false).replace('-results.', '-backup.'), 'application/json', exportBackup(snapshot));
+    } catch (e) {
+      error = describe(e);
+    }
   }
 
   function testPage() {
@@ -64,6 +70,7 @@
   <button class="button" onclick={() => backup(download)}>Save backup</button>
   {#if canShareFiles()}<button class="button" onclick={() => backup(share)}>Share backup</button>{/if}
 </div>
+{#if error}<p class="error" role="alert">{error}</p>{/if}
 
 <h2>Delete</h2>
 <button class="button danger" onclick={remove}>Delete event</button>

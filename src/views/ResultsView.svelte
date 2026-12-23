@@ -8,30 +8,37 @@
   import { canShareFiles, describe, download, share } from '../ui.ts';
   import EntryEditor from './EntryEditor.svelte';
 
+  type Format = 'xml' | 'html' | 'pdf';
+
   let { session }: { session: Session } = $props();
 
   let grouping = $state<Grouping>('course');
   let splits = $state(true);
-  let error = $state<string | null>(null);
+  let problem = $state<{ format: Format; text: string } | null>(null);
+  let busy = $state(false);
   let editing = $state<Entry | null>(null);
   const groups = $derived(groupResults(session.event, grouping, session.results));
   const out = $derived([...session.results.values()].filter((r) => r.status === 'out').length);
   const lost = $derived([...session.results.values()].filter((r) => r.status === 'nocourse').length);
 
-  type Format = 'xml' | 'html' | 'pdf';
   const TYPES: Record<Format, string> = { xml: 'application/xml', html: 'text/html', pdf: 'application/pdf' };
 
+  // Loaded early, because sharing only works for a few seconds after a tap. It's large, so it's kept out of the main app.
+  const pdf = () => import('../lib/exportPdf.ts');
+  void pdf().catch(() => {});
+
   async function make(format: Format, deliver: typeof download | typeof share) {
-    error = null;
+    problem = null;
+    busy = true;
     try {
       const event = $state.snapshot(session.event) as OEvent;
       const options = { grouping, splits };
-      // The PDF code is large, so it's only loaded when wanted. It is stored for use offline.
-      const content = format === 'xml' ? exportXml(event, options) : format === 'html' ? exportHtml(event, options) : (await import('../lib/exportPdf.ts')).exportPdf(event, options);
+      const content = format === 'xml' ? exportXml(event, options) : format === 'html' ? exportHtml(event, options) : (await pdf()).exportPdf(event, options);
       await deliver(fileName(event, format, splits), TYPES[format], content);
     } catch (e) {
-      error = `Could not export: ${describe(e)}`;
+      problem = { format, text: describe(e) };
     }
+    busy = false;
   }
 </script>
 
@@ -70,11 +77,11 @@
   {#each [['pdf', 'PDF'], ['html', 'Web page'], ['xml', 'IOF XML']] as [format, label] (format)}
     <div class="row">
       <span class="grow">{label}</span>
-      <button class="button" aria-label="Save {label}" onclick={() => make(format as Format, download)}>Save</button>
-      {#if canShareFiles()}<button class="button" aria-label="Share {label}" onclick={() => make(format as Format, share)}>Share</button>{/if}
+      <button class="button" disabled={busy} aria-label="Save {label}" onclick={() => make(format as Format, download)}>Save</button>
+      {#if canShareFiles()}<button class="button" disabled={busy} aria-label="Share {label}" onclick={() => make(format as Format, share)}>Share</button>{/if}
     </div>
+    {#if problem?.format === format}<p class="error" role="alert">{problem.text}</p>{/if}
   {/each}
   <p class="muted small">Results are grouped as shown above, by {grouping === 'course' ? 'course' : 'age class'}.</p>
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
 {/if}
 {#if editing}<EntryEditor {session} entry={editing} onclose={() => (editing = null)} />{/if}

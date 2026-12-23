@@ -18,8 +18,8 @@ everything works without a signal once the app has been opened.
 
 - The start time is the start punch, or the allocated start if there isn't one. The Event tab can swap this round.
 - Extra punches never matter on a line course. A missing control, or one in the wrong order, is a mispunch.
-- Score controls are worth what the course file says. Without that, the tens of the code: 45 is worth 40. The time limit (60
-  minutes), penalty (10 points for each minute or part of one) and points can be changed for each course.
+- Score controls are worth what the course file says. Without that, 10 points. The time limit (60 minutes),
+  penalty (10 points for each minute or part of one) and points can be changed for each course.
 - Equal scores are separated by time.
 - **Age class** comes from Racesignup's Class column if it looks like one (M21, W55), and otherwise from Age Category. At
   colour-coded events the Class column holds the course name.

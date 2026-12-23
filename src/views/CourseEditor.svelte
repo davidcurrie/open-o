@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { defaultPoints, parseControls, pointsFor } from '../lib/model.ts';
+  import { DEFAULT_POINTS, parseControls, pointsFor } from '../lib/model.ts';
   import type { Course } from '../lib/types.ts';
   import type { Session } from '../session.svelte.ts';
   import Sheet from './Sheet.svelte';
@@ -10,6 +10,8 @@
   let draft = $state($state.snapshot(course) as Course);
   // svelte-ignore state_referenced_locally
   let controls = $state(course.controls.join(', '));
+  /** Points as typed, so that a box can be emptied while it is being changed. */
+  let points = $state<Record<string, string>>({});
   let error = $state<string | null>(null);
 
   const list = $derived(parseControls(controls));
@@ -21,23 +23,23 @@
     e.preventDefault();
     const wrong = codes.find((c) => !/^\d+$/.test(c));
     if (wrong !== undefined) return void (error = `"${wrong}" is not a control number.`);
+    const bad = codes.find((c) => Number.isNaN(Number(points[c] ?? 0)));
+    if (draft.kind === 'score' && bad !== undefined) return void (error = `"${points[bad]}" is not a number of points for control ${bad}.`);
     const name = draft.name.trim();
     if (session.event.courses.some((c) => c.id !== draft.id && c.name.toLowerCase() === name.toLowerCase())) return void (error = `There is already a course called ${name}.`);
     const numbers = { timeLimit: draft.score.timeLimit || 0, penaltyPerMinute: draft.score.penaltyPerMinute || 0 };
     const saved = { ...($state.snapshot(draft) as Course), name, controls: list };
     saved.score = { ...saved.score, ...numbers };
+    for (const [code, typed] of Object.entries(points)) {
+      if (!typed.trim()) delete saved.score.points[code];
+      else if (!Number.isNaN(Number(typed))) saved.score.points[code] = Number(typed);
+    }
     void session.change((event) => {
       const i = event.courses.findIndex((c) => c.id === saved.id);
       if (i >= 0) event.courses[i] = saved;
       else event.courses.push(saved);
     });
     onclose();
-  }
-
-  function setPoints(code: string, value: string) {
-    const points = Number(value);
-    if (value.trim() === '' || Number.isNaN(points)) delete draft.score.points[code];
-    else draft.score.points[code] = points;
   }
 
   function remove() {
@@ -77,7 +79,7 @@
         <h2>Points</h2>
         <div class="two">
           {#each codes as code (code)}
-            <label class="field"><span>Control {code}</span><input type="number" step="any" value={pointsFor(draft.score, code)} placeholder={String(defaultPoints(code))} oninput={(e) => setPoints(code, e.currentTarget.value)} /></label>
+            <label class="field"><span>Control {code}</span><input inputmode="decimal" autocomplete="off" placeholder={String(DEFAULT_POINTS)} bind:value={() => points[code] ?? String(pointsFor(draft.score, code)), (v) => (points[code] = v)} /></label>
           {/each}
         </div>
       {/if}

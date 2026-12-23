@@ -8,13 +8,10 @@ export function randomId(): string {
 
 export const defaultScoreRules = (): ScoreRules => ({ timeLimit: 60, penaltyPerMinute: 10, allowNegative: false, points: {} });
 
-/** The usual convention when the course file has no scores: 45 is worth 40, 101 is worth 100. */
-export function defaultPoints(code: string): number {
-  const n = parseInt(code, 10);
-  return Number.isNaN(n) ? 0 : Math.floor(n / 10) * 10;
-}
+/** What a control is worth if neither the course file nor the organiser says. */
+export const DEFAULT_POINTS = 10;
 
-export const pointsFor = (rules: ScoreRules, code: string): number => rules.points[code] ?? defaultPoints(code);
+export const pointsFor = (rules: ScoreRules, code: string): number => rules.points[code] ?? DEFAULT_POINTS;
 
 export function newCourse(name: string): Course {
   return { id: randomId(), name, kind: 'line', controls: [], length: null, climb: null, score: defaultScoreRules() };
