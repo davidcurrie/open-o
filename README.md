@@ -38,6 +38,14 @@ everything works without a signal once the app has been opened.
 The unit and printer code has only been tested against simulated devices so far, so **try it with real ones before relying on
 it at an event**.
 
+## Deploying
+
+Pushing to `main` runs the tests, then publishes to GitHub Pages at https://davidcurrie.github.io/open-o/
+(`.github/workflows/deploy.yml`). This needs **Settings > Pages > Source** set to **GitHub Actions** once. The site is public,
+but it holds only the app: events never leave the device they are on.
+
+An installed app picks up a new version the next time it is opened with a signal, and asks on the home screen before switching.
+
 ## Development
 
 Requires Node 22.18 or later.
